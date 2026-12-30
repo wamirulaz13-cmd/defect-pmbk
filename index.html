@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>Defect PMBK 8 unit</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1259c3">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1420);--ink:light-dark(#101c2b,#eef4fb);--soft:light-dark(#53606f,#a7b5c5);--line:light-dark(#d3dae2,#2a394b);--fill:light-dark(#f0f3f6,#162334);--tape:light-dark(#1259c3,#0f438f);--link:light-dark(#1259c3,#84b4ff);--open:light-dark(#c92f12,#ff8a6e);--fix:light-dark(#8a5a00,#f3bd4e);--check:light-dark(#1259c3,#84b4ff);--closed:light-dark(#1c7042,#74d09c);--hot:#ffd84a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.1;margin:0;font-weight:700}
+h2{font-size:28px}h3{font-size:19px}p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px;box-shadow:0 0 0 2px #101c2b}
+header{background:var(--tape);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 12px;flex:none}
+.wrap{max-width:900px;margin:auto;width:100%}
+.top{display:flex;align-items:center;gap:8px}
+#pick{flex:1;appearance:none;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' fill='none' stroke='white' stroke-width='2.5'%3E%3Cpath d='m2 2 6 6 6-6'/%3E%3C/svg%3E") right 6px center no-repeat;border:0;color:#fff;font:700 24px/1.2 "Barlow Semi Condensed",sans-serif;min-height:44px;padding:0 30px 0 0;text-overflow:ellipsis}
+#pick option{color:#101c2b;background:#fff;font-size:16px}
+#sub,#drv{font-size:14px;opacity:.95}
+#note{background:var(--hot);color:#101c2b;padding:10px 16px;font-weight:500;flex:none}
+main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px 16px 28px}
+nav{flex:none;display:grid;grid-template-columns:1fr 1fr 76px 1fr 1fr;border-top:1px solid var(--line);background:var(--bg);padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))}
+nav a{display:grid;justify-items:center;align-content:center;gap:1px;min-height:54px;font-size:13px;font-weight:500;color:var(--soft);text-decoration:none;border-radius:8px}
+nav a[aria-current]{color:var(--link);font-weight:600}
+nav svg{width:24px;height:24px}
+svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#add{place-self:center;width:64px;height:54px;border:0;border-radius:12px;background:var(--hot);color:#101c2b;display:grid;place-items:center}
+#add svg{width:30px;height:30px;stroke-width:2.6}
+.homes{display:grid;grid-template-columns:repeat(8,1fr);margin-bottom:14px}.homes button{border:0;padding:0;background:none;font-size:13px;font-weight:500;min-height:92px;line-height:1.3}.homes button::before{content:"";display:block;height:22px;background:repeating-linear-gradient(0deg,#0003 0 1px,transparent 1px 6px),#a4482f;border-right:3px solid var(--bg)}.homes b{display:grid;place-items:center;height:48px;background:var(--fill);border-right:3px solid var(--bg);font:700 26px/1 "Barlow Semi Condensed",sans-serif;margin-bottom:3px}.homes [aria-pressed=true]{font-weight:600}.homes [aria-pressed=true] b{background:var(--hot);color:#101c2b}
+.units{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.units button{min-height:48px;border:1px solid light-dark(#8693a1,#56687c);background:none;border-radius:8px;font-weight:600;padding:0}.units [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.prog{display:grid;grid-template-columns:auto 1fr auto;gap:10px 12px;align-items:center;font-size:15px}.prog i{display:block;height:12px;background:var(--fill);border-radius:3px;overflow:hidden}.prog i::before{content:"";display:block;height:100%;width:var(--w);background:var(--closed)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:14px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stats button{border:0;border-right:1px solid var(--line);background:none;padding:10px 4px 8px;min-height:72px;text-align:center;font-size:13px;line-height:1.2}
+.stats button:last-child{border:0}
+.stats b{display:block;font:700 30px/1 "Barlow Semi Condensed",sans-serif;margin-bottom:4px}
+.stats [aria-pressed=true]{background:var(--fill);box-shadow:inset 0 -4px currentColor}
+.open{color:var(--open)}.fix{color:var(--fix)}.check{color:var(--check)}.closed{color:var(--closed)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 0}
+input:not([type=file],[type=checkbox]),select,textarea{width:100%;min-height:48px;font-size:16px;border:1px solid light-dark(#8693a1,#56687c);border-radius:8px;background:var(--bg);padding:10px 12px}
+textarea{min-height:88px;resize:vertical}
+.filters{display:grid;gap:8px;margin-bottom:12px}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));column-gap:24px}
+.card{display:grid;grid-template-columns:84px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.th{width:84px;height:84px;border-radius:8px;object-fit:cover;background:var(--fill);display:grid;place-items:center;color:var(--soft);font-size:13px;text-align:center}
+.card h3{overflow-wrap:anywhere}
+.meta{font-size:14px;color:var(--soft);overflow-wrap:anywhere}
+.st{font-weight:600;font-size:14px}
+.late{color:var(--open);font-weight:600}
+.empty{padding:32px 0;max-width:46ch}.empty p{color:var(--soft);margin:8px 0 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:10px 16px;border-radius:10px;border:1px solid light-dark(#8693a1,#56687c);background:var(--bg);font-weight:600;text-align:center;text-decoration:none;color:inherit;cursor:pointer}
+.btn.pri{background:var(--tape);border-color:var(--tape);color:#fff}
+.btn.bad{color:var(--open)}
+.btn:disabled{opacity:.5}
+.btn svg{width:22px;height:22px;flex:none}
+.btn:has(input:focus-visible){outline:3px solid var(--hot);outline-offset:2px}
+.btn input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+form,.stack{display:grid;gap:16px}
+label.f,.f{display:grid;gap:5px;font-weight:600;font-size:15px}
+.f input,.f select,.f textarea{font-weight:400}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:3px;margin:-3px}
+.chips button{flex:none;min-height:44px;border:1px solid var(--line);background:var(--fill);border-radius:22px;padding:6px 14px;font-weight:500;font-size:15px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.seg button{min-height:48px;border:1px solid light-dark(#8693a1,#56687c);background:none;border-radius:8px;font-weight:600;font-size:15px;padding:4px}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pics div{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--fill)}
+.pics img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+.pics .x{position:absolute;top:0;right:0;width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center}
+.pics .x::before{content:"×";width:30px;height:30px;border-radius:50%;background:#101c2b;color:#fff;font-size:22px;line-height:28px}
+.pics .msg{position:absolute;inset:auto 0 0;background:#101c2bdd;color:#fff;font-size:13px;padding:5px;text-align:center;border:0;min-height:32px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0}dt{color:var(--soft)}dd{margin:0;font-weight:500;overflow-wrap:anywhere;white-space:pre-line}
+.log{font-size:14px;color:var(--soft);display:grid;gap:2px}
+.pan{overflow:auto;max-height:64vh;border:1px solid var(--line);border-radius:8px;background:#fff;touch-action:pan-x pan-y}
+.sheet{position:relative;width:100%}.sheet img,.sheet svg{display:block;width:100%;height:auto}
+.pin{position:absolute;transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%;border:2px solid #fff;background:#c92f12;color:#fff;font:700 14px/1 "Barlow Semi Condensed",sans-serif;display:grid;place-items:center;padding:0;box-shadow:0 1px 4px #0008;text-decoration:none}
+.pin.fix{background:#8a5a00}.pin.check{background:#1259c3}.pin.closed{background:#1c7042}
+dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);padding:18px;width:min(720px,calc(100vw - 24px));max-height:92dvh;overflow:auto}
+dialog::backdrop{background:#000a}
+#pinner .pan{max-height:calc(92dvh - 250px)}
+#zoom{padding:0;background:#000;width:auto}#zoom img{display:block;max-width:100%;max-height:82dvh;margin:auto}
+#zoom button{width:100%;border-radius:0}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(80px + env(safe-area-inset-bottom,0px));margin:auto;max-width:480px;background:#101c2b;color:#fff;border:1px solid #56687c;border-radius:10px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;min-height:52px;z-index:9}
+#toast span{flex:1}#toast button{background:none;border:0;color:var(--hot);font-weight:600;min-height:44px;padding:0 12px}
+.tick{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:500}.tick input{width:22px;height:22px}
+summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;color:var(--link)}
+hr{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
+.narrow{max-width:640px;margin:auto}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="top"><select id="pick" aria-label="Pilih unit"><option value="">PMBK 8 unit</option></select></div><div id="sub">Memuatkan data…</div><div id="drv" role="status"></div></div></header>
+<div id="note" role="status" hidden></div>
+<main id="main">
+<section id="v-senarai" class="wrap">
+  <div id="haslist">
+    <div class="homes" id="homes" role="group" aria-label="Defect belum selesai ikut lot"></div>
+    <div class="stats" id="stats"></div>
+    <div class="filters"><input id="q" type="search" placeholder="Cari defect atau lokasi" aria-label="Cari">
+    <div class="row"><select id="fcat" aria-label="Tapis kerja"></select><select id="fsort" aria-label="Susunan"><option value="new">Terbaru dahulu</option><option value="sev">Paling serius</option><option value="loc">Ikut lokasi</option></select></div></div>
+    <div id="cards"></div>
+  </div>
+</section>
+<section id="v-detail" class="narrow" hidden></section>
+<section id="v-borang" class="narrow" hidden></section>
+<section id="v-pelan" class="wrap" hidden></section>
+<section id="v-laporan" class="narrow" hidden></section>
+<section id="v-projek" class="narrow" hidden></section>
+</main>
+<nav aria-label="Menu utama">
+<a href="#senarai"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Senarai</a>
+<a href="#pelan"><svg class="i" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 13h7v7M14 4v6h7"/></svg>Pelan</a>
+<button id="add" aria-label="Tambah defect"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button>
+<a href="#laporan"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h6M9 17h6"/></svg>Laporan</a>
+<a href="#projek"><svg class="i" viewBox="0 0 24 24"><path d="M4 21V8l8-5 8 5v13zM9 21v-7h6v7"/></svg>Projek</a>
+</nav>
+<div id="toast" role="status" hidden><span></span><button hidden></button></div>
+<dialog id="ask"><div class="stack"><h3></h3><p></p><div class="row"><button class="btn" data-n>Batal</button><button class="btn bad" data-y></button></div></div></dialog>
+<dialog id="pinner"><div class="stack"><h3>Tekan lokasi defect pada pelan</h3><div class="seg" id="pintabs"></div><div id="pinbox"></div><div class="row"><button class="btn" id="pinclear">Buang tanda</button><button class="btn pri" id="pinok">Siap</button></div></div></dialog>
+<dialog id="zoom"><img alt="Gambar penuh"><button class="btn">Tutup</button></dialog>
+<script src="local.js"></script>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const STAT={open:'Baru',fix:'Dibaiki',check:'Semak semula',closed:'Selesai'};
+const SEV={3:'Tinggi',2:'Sederhana',1:'Rendah'};
+const CAT={
+ 'Lantai & jubin':['Chipped tiles','Cracked tiles','Uneven tiles','Stained tiles','Poor grouting','Hollow tiles'],
+ 'Dinding & plaster':['Crack','Hairline crack','Uneven plaster','Chipped corner','Damp mark'],
+ 'Cat':['Peeling paint','Uneven paint','Paint stain'],
+ 'Siling':['Ceiling gap','Cracked ceiling','Water stain on ceiling','Sagging ceiling'],
+ 'Pintu & tingkap':['Door cannot close properly','Faulty lockset','Scratched glass','Poor sealant','Gap at frame'],
+ 'Paip & sanitari':['Leaking pipe','Water ponding','Clogged floor trap','Loose wash basin'],
+ 'Elektrik':['Light not working','Faulty socket','Misaligned switch'],
+ 'Bumbung':['Roof leak','Loose flashing','Broken roof tile'],
+ 'Struktur':['Crack on beam','Crack on column','Honeycomb concrete'],
+ 'Kerja luar':['Crack on apron','Chipped step','Clogged drain','Damaged fence'],
+ 'Lain-lain':[]};
+
+const LOTS=['3442','3443','3444','3445','3446','3447','3448','3449'];
+const lotName=u=>'Lot '+u+(u==='3442'?' (corner)':u==='3449'?' (end)':'');
+const ROOM_EN={'Tangga':'Staircase','Halaman belakang':'Rear yard','Ruang atas tangga':'Upper staircase','Bumbung':'Roof','Tangki air':'Water tank','Dinding luar depan':'Front elevation','Dinding luar belakang':'Rear elevation','Dinding luar sisi':'Side elevation','Pagar dan gate':'Fence and gate','Septic tank dan manhole':'Septic tank and manhole','Longkang dan apron':'Drain and apron'};
+const P={title:'CADANGAN MEMBINA DAN MENYIAPKAN 8 UNIT RUMAH TERES 2 TINGKAT DI ATAS TANAH SELUAS 1,126.00 METER PERSEGI (0.278 EKAR) BAGI LOT 3442 - 3449, MUKIM MAHANG WEST (BARAT), DAERAH KETEREH, JAJAHAN KOTA BHARU, KELANTAN DARUL NAIM.',name:'PMBK 8 unit rumah teres 2 tingkat, Lot 3442 - 3449',site:'Mukim Mahang West (Barat), Daerah Ketereh, Jajahan Kota Bharu, Kelantan',client:'Perbadanan Menteri Besar Kelantan',arch:'Rekajati Arkitek',ref:'RJA / 2020 / CN / 3032 (Januari 2025)'};
+const ROOMS={'Aras bawah':['Porch','Terrace','Living','TV area','Dining','Kitchen','Bedroom 4','Bath 3','Tangga','Driveway','Halaman belakang'],
+ 'Tingkat 1':['Family area','Master bedroom','Bath 1','Bedroom 2','Bedroom 3','Bath 2','Balcony','Ruang atas tangga'],
+ 'Luar dan bumbung':['Bumbung','Tangki air','Dinding luar depan','Dinding luar belakang','Dinding luar sisi','Pagar dan gate','Septic tank dan manhole','Longkang dan apron']};
+const planFor=(u,r)=>ROOMS['Tingkat 1'].includes(r)?u+'-ff':/^(Bumbung|Tangki)/.test(r)?u+'-rf':u+'-gf';
+const plans=[...LOTS.flatMap(u=>[['gf','aras bawah'],['ff','tingkat 1'],['rf','bumbung']].map(([k,n])=>({id:u+'-'+k,g:lotName(u),name:'Lot '+u+', '+n})))];
+/* Pelan ringkas: koordinat sama dengan potongan lukisan asal, jadi tanda sah pada kedua-duanya.
+   Lot genap ditakrif di sini (dapur di kiri); lot ganjil ialah cermin. u=0..792 ialah lebar rumah. */
+const FL={gf:'Aras bawah',ff:'Tingkat 1',rf:'Bumbung'};
+const isSimple=id=>/^\d{4}-(gf|ff|rf)$/.test(id||'');
+const SHAPE={
+ gf:{H:3108,rooms:[['Halaman belakang',0,130,792,238,'o'],['',0,1908,792,987,'o'],['Driveway',304,2106,488,789,'o'],['Septic tank dan manhole',0,2067,304,828,'o','Septic|tank'],['Kitchen',0,368,396,514,'w'],['Bedroom 4',396,368,396,514],['Dining',0,882,396,316],['Tangga',388,882,404,316,'s'],['Living',0,1198,396,552],['TV area',396,1198,396,394],['Terrace',0,1750,396,158,'o'],['Porch',396,1592,396,514,'o'],['Bath 3',275,328,239,198,'w']],
+  walls:'0 368 275 368,514 368 792 368,275 328 514 328,275 328 275 526,514 328 514 526,275 526 514 526,792 368 792 1592,0 368 0 882,0 1198 0 1908,396 526 396 882,388 882 792 882,0 882 227 882,388 1198 792 1198,396 1592 792 1592,396 1592 396 1750,0 1750 396 1750',
+  side:'0 882 0 1198',thin:'0 130 792 130,0 130 0 368,792 130 792 368,792 1592 792 2895,0 1908 0 2895,0 2895 396 2895',
+  doors:'396 748 396 857,275 422 275 513,514 422 514 513,140 368 249 368,396 1622 396 1725,52 1750 352 1750',gates:'108 130 243 130,396 2895 792 2895',
+  wins:'572 368 728 368,60 368 137 368,481 1592 712 1592,355 328 439 328'},
+ ff:{H:2100,rooms:[['Bumbung porch',316,1720,476,330,'o'],['Bedroom 3',0,140,396,514],['Bedroom 2',396,140,396,514],['Family area',0,654,316,869,'','Family|area'],['Ruang atas tangga',286,654,506,316,'s','Tangga'],['Master bedroom',316,970,476,750,'','Master|bedroom'],['Bath 1',613,1405,179,275,'w'],['Balcony',0,1523,316,162,'o'],['Bath 2',278,102,237,197,'w']],
+  walls:'0 140 278 140,515 140 792 140,278 102 515 102,278 102 278 299,515 102 515 299,278 299 515 299,0 140 0 654,0 970 0 1685,792 140 792 1720,396 299 396 654,0 654 286 654,376 654 792 654,286 970 792 970,316 970 316 1720,613 1405 792 1405,613 1405 613 1720,316 1720 613 1720,613 1680 792 1680,0 1523 316 1523',
+  side:'0 654 0 970',thin:'0 1685 316 1685',doors:'276 654 383 654,413 654 518 654,316 990 316 1105,278 195 278 285,515 195 515 285,613 1420 613 1510,45 1523 280 1523',gates:'',
+  wins:'62 140 220 140,572 140 730 140,357 102 440 102,330 1720 600 1720,660 1680 742 1680'},
+ rf:{H:2136,rooms:[['Bumbung porch',316,1842,476,258,'o','Bumbung|porch'],['Bumbung',0,42,792,1800],['Tangki air',500,702,292,306,'w','Tangki|air']],walls:'0 42 792 42,0 1842 792 1842,0 42 0 1842,792 42 792 1842',side:'',thin:'0 942 500 942,316 1842 316 2100,316 2100 792 2100,792 1842 792 2100',doors:'',gates:'',wins:''}};
+const GX=[0,412,544,675,807,938,1070,1202,1333],FX=[0,362,493,625,757,888,1020,1152,1283];
+function planSvg(id,hi){
+  const[u,k]=id.split('-'),n=LOTS.indexOf(u),s=SHAPE[k],corner=!n,odd=n%2,X=k==='gf'?GX:FX,end=n===7?(k==='gf'?18:14):10;
+  const L=corner?(k==='gf'?690:k==='ff'?242:300):60,B=corner?792:(X[n+1]-X[n])*6,W=corner?{gf:1542,ff:1092,rf:1152}[k]:n===7?954:Math.round((X[n+1]-X[n]+20)*6);
+  const mx=x=>L+(odd?792-x:x)*B/792,fs=W*.041;
+  const seg=(t,a)=>t?`<path ${a} d="${t.split(',').map(q=>{const[a,b,c,d]=q.split(' ').map(Number);return`M${mx(a)} ${b}L${mx(c)} ${d}`}).join('')}"/>`:'';
+  const col={o:'#e9ece8',w:'#d5e8f6',s:'#f1ece3'};
+  let r='',t='';
+  for(const[name,x,y,w,ht,c,lab]of s.rooms){
+    const a=mx(x),b=mx(x+w),x0=Math.min(a,b),w0=Math.abs(b-a),on=name&&hi===name;
+    r+=`<rect x="${x0}" y="${y}" width="${w0}" height="${ht}" fill="${on?'#ffdf5c':col[c]||'#fff'}"/>`;
+    if(c==='s')for(let i=1;i<8;i++)r+=`<path d="M${x0+w0*i/8} ${y+20}V${y+ht-20}" stroke="#c9c0b0" stroke-width="4"/>`;
+    if(name==='Bumbung porch'&&k==='ff')continue;
+    let cx=x0+w0/2,cy=y+ht/2;
+    if(name==='Kitchen'||name==='Bedroom 4'||name==='Bedroom 2'||name==='Bedroom 3')cy=y+ht*.62;
+    if(name==='Master bedroom')cy=y+ht*.3;if(name==='Family area')cy=y+ht*.62;if(name==='Bumbung')cy=y+ht*.25;
+    const ls=(lab||name).split('|');t+=ls.map((q,i)=>`<text x="${cx}" y="${cy+(i-(ls.length-1)/2)*fs*1.1+fs*.35}">${q}</text>`).join('');
+  }
+  let extra='',ew='',et='';
+  if(corner&&k==='gf'){extra='<path fill="#e9ece8" d="M60 130H690V2895H642L60 2340Z"/><path fill="'+(hi==='Dining'?'#ffdf5c':'#fff')+'" d="M534 882H690V1198H534Z"/>';ew='M690 882H534V1198H690';et='M690 130H60V2340L642 2895H690'}
+  if(corner&&k==='ff'){extra='<path fill="'+(hi==='Family area'?'#ffdf5c':'#fff')+'" d="M85 654H242V970H85Z"/>';ew='M242 654H85V970H242'}
+  if(corner&&k==='rf'){extra='<path fill="'+(hi==='Bumbung'?'#ffdf5c':'#fff')+'" d="M42 600H300V1104H42Z"/>';ew='M300 600H42V1104H300'}
+  const sideWin=SIDE[u]?.[k];
+  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${s.H}" width="${W}" height="${s.H}" role="img" aria-label="Pelan ringkas ${FL[k]}, Lot ${u}"><rect width="${W}" height="${s.H}" fill="#fff"/>${extra}${r}<g fill="none" stroke="#101c2b" stroke-linecap="square">${seg(s.thin,'stroke-width="6" stroke="#7b8794"')}${et?`<path d="${et}" stroke-width="6" stroke="#7b8794"/>`:''}${seg(s.walls,'stroke-width="20"')}${corner?'':seg(s.side,'stroke-width="20"')}${ew?`<path d="${ew}" stroke-width="20"/>`:''}</g><g fill="none">${seg(s.doors,'stroke="#fff" stroke-width="24"')}${seg(s.doors,'stroke="#c0702a" stroke-width="8"')}${seg(s.gates,'stroke="#fff" stroke-width="12"')}${seg(s.gates,'stroke="#c0702a" stroke-width="8"')}${seg(s.wins,'stroke="#4f9bd9" stroke-width="20"')}${seg(sideWin,'stroke="#4f9bd9" stroke-width="20"')}</g><g fill="#101c2b" text-anchor="middle" font-family="Barlow,Arial,sans-serif" font-weight="600" font-size="${fs}">${t}</g></svg>`;
+}
+const SIDE={'3442':{gf:'0 435 0 580,0 1540 0 1690',ff:'0 205 0 350,0 1320 0 1470'},'3449':{gf:'0 435 0 580,0 1540 0 1690',ff:'0 205 0 350,0 1320 0 1470'}};
+const planOpts=(a=plans)=>[...new Set(a.map(p=>p.g))].map(g=>`<optgroup label="${g}">${a.filter(p=>p.g===g).map(p=>`<option value="${p.id}">${p.name}</option>`).join('')}</optgroup>`).join('');
+const locOf=d=>['Lot '+d.unit,d.room,d.spot].filter(Boolean).join(', ');
+const ls={get(k){try{return JSON.parse(localStorage.getItem('defect:'+k))}catch{return null}},set(k,v){try{v==null?localStorage.removeItem('defect:'+k):localStorage.setItem('defect:'+k,JSON.stringify(v))}catch{}}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const ymd=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c)};
+const dmy=s=>s?parse(s).toLocaleDateString('ms-MY',{day:'numeric',month:'short',year:'numeric'}):'';
+const days=s=>Math.round((parse(s)-parse(ymd()))/864e5);
+const src=id=>window.photoUrl(id);
+const no=d=>'D'+String(d.no||0).padStart(3,'0');
+const ico={cam:'<svg class="i" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>',img:'<svg class="i" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 16l5-5 5 5 3-3 5 5"/><path d="M16 8h.01"/></svg>'};
+
+let db=null,assets=null,downloads=null,defects=[],info={},unit=ls.get('unit')||'',ready=false,loadedD=false;
+let F=null,PF=null,fstat='',planId=null,zoomW=1,subs=[],toastT,toastEnd;
+
+/* ---- mesej ---- */
+function toast(msg,label,act,end){
+  clearTimeout(toastT);toastEnd?.();toastEnd=end;
+  const t=$('#toast'),b=$('button',t);$('span',t).textContent=msg;b.hidden=!label;b.textContent=label||'';
+  b.onclick=()=>{toastEnd=null;t.hidden=true;act?.()};t.hidden=false;
+  toastT=setTimeout(()=>{t.hidden=true;const e=toastEnd;toastEnd=null;e?.()},label?6000:3500);
+}
+function note(m){$('#note').hidden=!m;$('#note').textContent=m||''}
+function ask(title,text,yes){return new Promise(r=>{const d=$('#ask');$('h3',d).textContent=title;$('p',d).textContent=text;$('[data-y]',d).textContent=yes;let ok=false;$('[data-y]',d).onclick=()=>{ok=true;d.close()};$('[data-n]',d).onclick=()=>d.close();d.onclose=()=>r(ok);d.showModal()})}
+const why=e=>e?.code==='quota_exceeded'?'Ruang simpanan telefon penuh.':e?.code==='invalid_argument'?'Anda tiada kebenaran untuk mengubah data ini.':'Tidak dapat disimpan. Semak ruang kosong dalam telefon dan cuba lagi.';
+const q1={};
+function write(path,op,data){const run=()=>{if(!db)throw{code:'unavailable'};return op==='delete'?db.doc(path).delete():db.doc(path)[op](data)};const p=(q1[path]||Promise.resolve()).catch(()=>{}).then(run);q1[path]=p;return p}
+const clean=ids=>ids.filter(Boolean).forEach(i=>assets?.delete(i).catch(()=>{}));
+
+/* ---- gambar ---- */
+function loadImg(u){return new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>j(Error('img'));i.src=u})}
+function canvasOf(i,max){const k=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);return c}
+async function shrink(file,max){const u=URL.createObjectURL(file);try{const c=canvasOf(await loadImg(u),max);return await new Promise((r,j)=>c.toBlob(b=>b?r(b):j(Error('blob')),'image/jpeg',.82))}finally{URL.revokeObjectURL(u)}}
+async function send(blob){if(!assets)throw{code:'noassets'};return(await assets.upload(blob)).id}
+const picWhy=e=>e?.message==='img'?'Fail ini bukan gambar yang boleh dibaca.':e?.code==='noassets'?'Akaun ini tidak boleh memuat naik gambar.':'Gambar gagal disimpan. Semak ruang kosong dalam telefon.';
+function picBtns(k){return`<div class="row"><label class="btn">${ico.cam}Ambil gambar<input type="file" id="${k}-cam" accept="image/*" capture="environment"></label><label class="btn">${ico.img}Galeri<input type="file" id="${k}-gal" accept="image/*" multiple></label></div>`}
+function bindPics(k,fn){for(const s of['-cam','-gal'])$('#'+k+s).onchange=e=>{const f=[...e.target.files];e.target.value='';fn(f)}}
+function zoom(u){$('#zoom img').src=u;$('#zoom').showModal()}
+$('#zoom button').onclick=()=>$('#zoom').close();
+
+const mine=()=>unit?defects.filter(d=>d.unit===unit):defects;
+const sync=u=>{if(unit&&unit!==u){unit=u;ls.set('unit',u);head()}};
+function setUnit(u){unit=u;ls.set('unit',u||null);if(u)planId=u+'-gf';raw=false;zoomW=1;refresh()}
+
+/* ---- navigasi ---- */
+const hash=()=>location.hash.slice(1)||'senarai';
+const view=()=>{const h=hash();return h.startsWith('d-')?'detail':h.startsWith('projek')?'projek':['borang','pelan','laporan'].includes(h)?h:'senarai'};
+const go=h=>{if(hash()===h)route();else location.hash=h};
+const swap=h=>{try{location.replace('#'+h)}catch{location.hash=h}};
+function route(){
+  const v=view();
+  $$('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);
+  $$('nav a').forEach(a=>a.getAttribute('href')==='#'+(v==='detail'||v==='borang'?'senarai':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(v==='borang')vForm();if(v==='pelan')vPlan();if(v==='laporan')vReport();if(v==='projek')vProject();
+  if(v==='senarai')vList();if(v==='detail')vDetail();
+  $('#main').scrollTop=0;
+}
+function refresh(){
+  head();const v=view();
+  if(v==='senarai')vList();if(v==='detail')vDetail();if(v==='pelan')vPlan();if(v==='laporan')repCount();
+  if(v==='projek')progress();
+}
+$('#pick').innerHTML='<option value="">PMBK 8 unit</option>'+LOTS.map(u=>`<option value="${u}">${lotName(u)}</option>`).join('');
+function head(){
+  $('#pick').value=unit;const a=mine(),n=a.filter(d=>d.status!=='closed').length;
+  let t=loadedD?`${n} belum selesai`:'Memuatkan data…';
+  if(info.dlp){const k=days(info.dlp);t+=k<0?`. DLP tamat ${dmy(info.dlp)}`:k===0?'. DLP tamat hari ini':`. DLP tinggal ${k} hari`}
+  $('#sub').textContent=t;
+}
+$('#pick').onchange=e=>{setUnit(e.target.value);if(view()==='detail')go('senarai')};
+
+/* ---- senarai ---- */
+$('#fcat').innerHTML='<option value="">Semua kerja</option>'+Object.keys(CAT).map(c=>`<option>${esc(c)}</option>`).join('');
+for(const i of['q','fcat','fsort'])$('#'+i).addEventListener('input',()=>vList());
+function vList(){
+  $('#homes').innerHTML=LOTS.map(u=>{const a=defects.filter(d=>d.unit===u&&d.status!=='closed');return`<button data-u="${u}" aria-pressed="${unit===u}" aria-label="Lot ${u}, ${a.length} belum selesai"><b>${a.length}</b>${u}</button>`}).join('');
+  const all=mine();
+  $('#stats').innerHTML=Object.entries(STAT).map(([k,t])=>`<button class="${k}" data-s="${k}" aria-pressed="${fstat===k}"><b>${all.filter(d=>d.status===k).length}</b>${t}</button>`).join('');
+  const q=$('#q').value.trim().toLowerCase(),c=$('#fcat').value,s=$('#fsort').value;
+  const r=all.filter(d=>(!fstat||d.status===fstat)&&(!c||d.cat===c)&&(!q||[no(d),d.title,locOf(d),d.cat].join(' ').toLowerCase().includes(q)));
+  const by={new:(a,b)=>b.no-a.no,sev:(a,b)=>b.sev-a.sev||b.no-a.no,loc:(a,b)=>locOf(a).localeCompare(locOf(b))};
+  r.sort(by[s]);
+  $('#cards').innerHTML=r.map(d=>`<a class="card" href="#d-${esc(d.id)}">${d.before?.[0]?`<img class="th" loading="lazy" alt="" src="${esc(src(d.before[0]))}">`:'<div class="th">Tiada gambar</div>'}<div><h3>${esc(d.title)}</h3><div class="meta">${esc(no(d)+', '+locOf(d))}</div><div class="st ${esc(d.status)}">${esc(STAT[d.status])}</div><div class="meta">${esc(d.cat)}</div></div></a>`).join('')
+   ||(!loadedD?'<p class="meta">Memuatkan defect…</p>':all.length?'<div class="empty"><h3>Tiada padanan</h3><p>Ubah carian atau tapisan di atas.</p></div>':'<div class="empty"><h2>Belum ada defect</h2><p>Tekan butang + di bawah, pilih lot dan ruang, kemudian ambil gambar.</p></div>');
+}
+$('#stats').onclick=e=>{const b=e.target.closest('button');if(b){fstat=fstat===b.dataset.s?'':b.dataset.s;vList()}};
+
+$('#homes').onclick=e=>{const b=e.target.closest('button');if(b)setUnit(unit===b.dataset.u?'':b.dataset.u)};
+
+/* ---- butiran ---- */
+const cur=()=>defects.find(d=>d.id===hash().slice(2));
+const upl={};
+function vDetail(){
+  const d=cur(),el=$('#v-detail');
+  if(!d){el.innerHTML=loadedD?'<div class="empty"><h2>Defect tidak dijumpai</h2><p>Mungkin sudah dipadam.</p><a class="btn" href="#senarai">Ke senarai</a></div>':'<p class="meta">Memuatkan…</p>';return}
+  const pl=plans.find(p=>p.id===d.planId),pics=a=>(a||[]).map(i=>`<div><img alt="Gambar defect" src="${esc(src(i))}"></div>`).join('');
+  el.innerHTML=`<div class="stack"><div><p class="meta">${esc(no(d))}</p><h2>${esc(d.title)}</h2></div>
+  ${d.before?.length?`<div class="pics">${pics(d.before)}</div>`:''}
+  <div class="f">Status<div class="seg" style="grid-auto-flow:row;grid-template-columns:1fr 1fr">${Object.entries(STAT).map(([k,t])=>`<button data-st="${k}" aria-pressed="${d.status===k}">${t}</button>`).join('')}</div></div>
+  <dl><dt>Lokasi</dt><dd>${esc(locOf(d))}</dd><dt>Kerja</dt><dd>${esc(d.cat||'-')}</dd><dt>Tahap</dt><dd>${esc(SEV[d.sev]||'-')}</dd>${pl?`<dt>Pelan</dt><dd><button class="btn" id="d-plan">${esc(pl.name)}</button></dd>`:''}</dl>
+  <hr><h3>Gambar selepas dibaiki</h3>${d.after?.length?`<div class="pics">${pics(d.after)}</div>`:''}${upl[d.id]?`<p class="meta">Menyimpan gambar…</p>`:''}${picBtns('aft')}
+  <hr><h3>Sejarah</h3><div class="log">${(d.log||[]).map(l=>`<div>${esc(STAT[l.s])}: ${esc(new Date(l.t).toLocaleString('ms-MY',{dateStyle:'medium',timeStyle:'short'}))}</div>`).join('')}</div>
+  <div class="row"><button class="btn" id="d-copy">Salin untuk WhatsApp</button><button class="btn" id="d-edit">Edit</button></div><button class="btn bad" id="d-del">Padam defect</button></div>`;
+  $$('.pics img',el).forEach(i=>i.onclick=()=>zoom(i.src));
+  $$('[data-st]',el).forEach(b=>b.onclick=()=>setStat(d,b.dataset.st));
+  if(pl)$('#d-plan').onclick=()=>{planId=pl.id;raw=!isSimple(pl.id);sync(d.unit);zoomW=pl.wide?4:1;go('pelan')};
+  bindPics('aft',async fs=>{
+    if(!fs.length)return;upl[d.id]=1;vDetail();const ids=[];let err;
+    for(const f of fs.slice(0,6))try{ids.push(await send(await shrink(f,1600)))}catch(e){err=e}
+    delete upl[d.id];
+    if(ids.length)try{const now=defects.find(x=>x.id===d.id)||d;await write('defects/'+d.id,'update',{after:[...(now.after||[]),...ids],updated:Date.now()})}catch(e){clean(ids);toast(why(e));err=null}
+    if(view()==='detail')vDetail();if(err)toast(picWhy(err));
+  });
+  $('#d-copy').onclick=()=>copy(line(d));
+  $('#d-edit').onclick=()=>{F={...structuredClone(d),before:(d.before||[]).map(id=>({id})),orig:d.before||[]};go('borang')};
+  $('#d-del').onclick=async()=>{const{id,...body}=d;try{await write('defects/'+id,'delete');go('senarai');toast('Defect dipadam.','Batalkan',()=>write('defects/'+id,'set',body).catch(e=>toast(why(e))),()=>clean([...(d.before||[]),...(d.after||[])]))}catch(e){toast(why(e))}};
+}
+async function setStat(d,s){if(d.status===s)return;try{await write('defects/'+d.id,'update',{status:s,log:[...(d.log||[]),{s,t:Date.now()}].slice(-60),updated:Date.now()});toast('Status: '+STAT[s])}catch(e){toast(why(e))}}
+const line=d=>`*${no(d)} ${d.title}*\nProjek: PMBK 8 unit\nLokasi: ${locOf(d)}\nTahap: ${SEV[d.sev]||'-'}\nStatus: ${STAT[d.status]}`;
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Teks disalin. Tampal dalam WhatsApp.')}catch{toast('Tidak dapat menyalin teks pada peranti ini.')}}
+
+/* ---- borang ---- */
+const blank=(k={})=>({id:null,title:'',unit:k.unit||unit||LOTS[0],room:k.room||'Living',spot:'',cat:k.cat||'Lantai & jubin',sev:2,before:[],planId:planFor(k.unit||unit||LOTS[0],k.room||'Living'),x:null,y:null});
+const pack=()=>F&&{...F,before:F.before.filter(p=>p.id).map(p=>({id:p.id}))};
+const keep=()=>{if(F&&!F.id)ls.set('draft',{f:pack()})};
+$('#add').onclick=()=>{
+  if(view()==='borang'&&F&&!F.id)return;
+  const d=ls.get('draft');F=d&&d.f?.unit&&(d.f.title||d.f.before?.length)?d.f:blank();go('borang');
+};
+function vForm(){
+  const el=$('#v-borang');
+  F??=blank();
+  el.innerHTML=`<form id="df"><h2>${F.id?'Edit '+esc(no(F)):'Defect baru'}</h2>
+  <div class="f">Lot<div class="units" id="f-unit">${LOTS.map(u=>`<button type="button" data-v="${u}">${u}</button>`).join('')}</div></div>
+  <label class="f">Ruang<select id="f-room">${Object.entries(ROOMS).map(([g,a])=>`<optgroup label="${g}">${a.map(r=>`<option>${r}</option>`).join('')}</optgroup>`).join('')}</select></label>
+  <div class="stack" style="gap:8px"><div class="pics" id="fp"></div>${picBtns('bef')}</div>
+  <label class="f">Jenis kerja<select id="f-cat">${Object.keys(CAT).map(c=>`<option>${esc(c)}</option>`).join('')}</select></label>
+  <div class="stack" style="gap:8px"><label class="f">Masalah<input id="f-title" required maxlength="140" placeholder="Contoh: Cracked tiles"></label><div class="chips" id="chips"></div></div>
+  <label class="f">Bahagian dalam ruang (jika perlu)<input id="f-spot" maxlength="120" placeholder="Contoh: dinding kiri, dekat d3"></label>
+  <button type="button" class="btn" id="f-pin"></button>
+  <div class="f">Tahap<div class="seg" id="f-sev">${[1,2,3].map(n=>`<button type="button" data-v="${n}">${SEV[n]}</button>`).join('')}</div></div>
+  <button class="btn pri" id="f-save">Simpan</button>${F.id?'':'<button type="button" class="btn" id="f-more">Simpan dan tambah lagi</button>'}<button type="button" class="btn" id="f-cancel">Batal</button></form>`;
+  for(const k of['title','room','spot','cat']){const i=$('#f-'+k);i.value=F[k]||'';i.addEventListener('input',()=>{F[k]=i.value;if(k==='cat')chips();if(k==='room')place();keep()})}
+  const place=()=>{const p=planFor(F.unit,F.room);if(p!==F.planId){F.planId=p;F.x=F.y=null}pinLabel();units()};
+  const units=()=>$$('#f-unit button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===F.unit));units();
+  $('#f-unit').onclick=e=>{const b=e.target.closest('button');if(b){F.unit=b.dataset.v;place();keep()}};
+  const chips=()=>{$('#chips').innerHTML=(CAT[F.cat]||[]).map(t=>`<button type="button">${esc(t)}</button>`).join('')};chips();
+  $('#chips').onclick=e=>{const b=e.target.closest('button');if(b){F.title=$('#f-title').value=b.textContent;keep()}};
+  const sev=()=>$$('#f-sev button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===F.sev));sev();
+  $('#f-sev').onclick=e=>{const b=e.target.closest('button');if(b){F.sev=+b.dataset.v;sev();keep()}};
+  pinLabel();$('#f-pin').onclick=openPin;
+  drawPics();
+  bindPics('bef',fs=>{const f=F,room=6-f.before.length;if(fs.length>room)toast('Maksimum 6 gambar bagi setiap defect.');fs.slice(0,Math.max(0,room)).forEach(file=>{const p={file,url:URL.createObjectURL(file)};f.before.push(p);up(p)});drawPics()});
+  $('#df').onsubmit=e=>{e.preventDefault();save(false)};
+  if($('#f-more'))$('#f-more').onclick=()=>{if($('#df').reportValidity())save(true)};
+  $('#f-cancel').onclick=()=>{const f=F;F=null;ls.set('draft',null);clean(f.before.map(p=>p.id).filter(i=>i&&!(f.orig||[]).includes(i)));f.id?go('d-'+f.id):go('senarai')};
+}
+function pinLabel(){const b=$('#f-pin');if(b){const p=plans.find(x=>x.id===F?.planId);b.textContent=p&&F.x!=null?'Ditanda pada '+p.name+' (ubah)':'Tanda pada pelan'}}
+async function up(p){p.err='';p.busy=true;drawPics();try{p.blob??=await shrink(p.file,1600);p.id=await send(p.blob)}catch(e){p.err=picWhy(e)}p.busy=false;drawPics();keep()}
+function drawPics(){
+  const el=$('#fp');if(!el||!F)return;
+  el.innerHTML=F.before.map((p,i)=>`<div><img alt="Gambar ${i+1}" src="${esc(p.url||src(p.id))}"><button type="button" class="x" data-i="${i}" aria-label="Buang gambar ${i+1}"></button>${p.busy?'<span class="msg">Menyimpan…</span>':p.err?`<button type="button" class="msg" data-r="${i}">Gagal. Cuba lagi</button>`:''}</div>`).join('');
+  $$('[data-i]',el).forEach(b=>b.onclick=()=>{const[p]=F.before.splice(+b.dataset.i,1);if(p.id&&!(F.orig||[]).includes(p.id))clean([p.id]);drawPics();keep()});
+  $$('[data-r]',el).forEach(b=>b.onclick=()=>up(F.before[+b.dataset.r]));
+  $$('img',el).forEach(i=>i.onclick=()=>zoom(i.src));
+  const er=F.before.find(p=>p.err);if(er&&!er.told){er.told=1;toast(er.err)}
+}
+let saving=false;
+async function save(more){
+  if(saving)return;const f=F;
+  if(!f.title.trim()){toast('Isi masalah dahulu.');$('#f-title').focus();return}
+  if(f.before.some(p=>p.busy)){const bs=[$('#f-save'),$('#f-more')].filter(Boolean),t0=bs[0].textContent;saving=true;bs.forEach(b=>b.disabled=true);bs[0].textContent='Menyimpan gambar…';while(F===f&&f.before.some(p=>p.busy))await new Promise(r=>setTimeout(r,150));saving=false;if(bs[0].isConnected){bs.forEach(b=>b.disabled=false);bs[0].textContent=t0}if(F!==f||view()!=='borang')return}
+  if(f.before.some(p=>p.err)&&!await ask('Simpan tanpa gambar yang gagal?','Ada gambar yang belum dimuat naik. Gambar itu tidak akan disimpan.','Simpan juga'))return;
+  saving=true;const btn=$('#f-save'),old=btn.textContent;btn.textContent='Menyimpan…';btn.disabled=true;
+  const now=Date.now(),ids=f.before.map(p=>p.id).filter(Boolean);
+  const pin=f.planId&&f.x!=null;
+  const body={title:f.title.trim(),unit:f.unit,room:f.room,spot:(f.spot||'').trim(),cat:f.cat,sev:f.sev,before:ids,planId:pin?f.planId:null,x:pin?f.x:null,y:pin?f.y:null,updated:now};
+  try{
+    let id=f.id;
+    if(id){await write('defects/'+id,'update',body);clean((f.orig||[]).filter(i=>!ids.includes(i)))}
+    else{
+      if(!db)throw{code:'unavailable'};
+      const s=await db.collection('defects').get();
+      const n=Math.max(0,...s.docs.map(d=>+d.data().no||0),...defects.map(d=>+d.no||0))+1;
+      id=f.newId??=uid();await write('defects/'+id,'set',{...body,no:n,status:'open',after:[],created:now,log:[{s:'open',t:now}]});
+    }
+    ls.set('draft',null);sync(f.unit);
+    if(more){F=blank(f);vForm();$('#main').scrollTop=0}else{F=null;swap('d-'+id)}
+    toast('Defect disimpan.');
+  }catch(e){toast(why(e));btn.textContent=old;btn.disabled=false}
+  saving=false;
+}
+
+/* ---- pelan ---- */
+let raw=false;
+function sheet(el,plan,pins,tap,hi){
+  const plain=!raw&&isSimple(plan.id);if(plain)zoomW=1;el.innerHTML=`<div class="row" style="margin-bottom:8px" ${plain?'hidden':''}><button type="button" class="btn" data-z="-1">Kecilkan</button><button type="button" class="btn" data-z="1">Besarkan</button></div><div class="pan"><div class="sheet" style="width:${zoomW*100}%">${!raw&&isSimple(plan.id)?planSvg(plan.id,hi):`<img alt="${esc(plan.name)}" src="plans/${plan.id}.jpg">`}${pins}</div></div>`;
+  const sh=$('.sheet',el),pan=$('.pan',el);
+  $$('[data-z]',el).forEach(b=>b.onclick=()=>{const o=zoomW,cx=(pan.scrollLeft+pan.clientWidth/2)/o,cy=(pan.scrollTop+pan.clientHeight/2)/o;zoomW=Math.min(8,Math.max(1,zoomW+ +b.dataset.z));sh.style.width=zoomW*100+'%';pan.scrollLeft=cx*zoomW-pan.clientWidth/2;pan.scrollTop=cy*zoomW-pan.clientHeight/2});
+  if(tap)sh.firstElementChild.onclick=e=>{const r=e.currentTarget.getBoundingClientRect();tap((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,sh)};
+}
+const tabs=k=>Object.entries(FL).map(([i,n])=>`<button type="button" data-k="${i}" aria-pressed="${i===k}">${n}</button>`).join('');
+function vPlan(){
+  const el=$('#v-pelan'),p=plans.find(x=>x.id===planId)||plans.find(x=>x.id===(unit||LOTS[0])+'-gf');planId=p.id;
+  const old=$('.pan',el),at=old&&el.dataset.p===p.id?[old.scrollLeft,old.scrollTop]:null;el.dataset.p=p.id;
+  if(!isSimple(p.id))raw=true;
+  const[u,k]=isSimple(p.id)?p.id.split('-'):[unit||LOTS[0],'gf'],to=id=>{planId=id;if(isSimple(id))sync(id.split('-')[0]);zoomW=plans.find(x=>x.id===id).wide?4:1;vPlan()};
+  el.innerHTML=`<div class="stack"><h2>Pelan</h2>${raw?`<select id="pl-sel" aria-label="Pilih lukisan">${planOpts()}</select>`:`<select id="pl-lot" aria-label="Pilih lot">${LOTS.map(x=>`<option value="${x}">${lotName(x)}</option>`).join('')}</select><div class="seg" id="pl-tabs">${tabs(k)}</div>`}<div id="pl-box"></div><p class="meta">Tekan nombor pada pelan untuk membuka defect.</p></div>`;
+  if(raw){$('#pl-sel').value=p.id;$('#pl-sel').onchange=e=>to(e.target.value)}else{$('#pl-lot').value=u;$('#pl-lot').onchange=e=>to(e.target.value+'-'+k);$('#pl-tabs').onclick=e=>{const b=e.target.closest('button');if(b)to(u+'-'+b.dataset.k)}}
+  sheet($('#pl-box'),p,defects.filter(d=>d.planId===p.id&&d.x!=null).map(d=>`<a class="pin ${esc(d.status)}" href="#d-${esc(d.id)}" aria-label="${esc(no(d)+' '+d.title)}" style="left:${+d.x*100}%;top:${+d.y*100}%">${+d.no}</a>`).join(''));
+  if(at){const n=$('.pan',el);n.scrollLeft=at[0];n.scrollTop=at[1]}
+}
+function openPin(){
+  const f=F,wide=()=>plans.find(p=>p.id===f.planId)?.wide?4:1;raw=false;
+  const pin=()=>f.x==null?'':`<span class="pin" style="pointer-events:none;left:${f.x*100}%;top:${f.y*100}%"></span>`;
+  const draw=()=>{$('#pintabs').innerHTML=tabs(isSimple(f.planId)?f.planId.split('-')[1]:'');sheet($('#pinbox'),plans.find(p=>p.id===f.planId),pin(),(x,y,sh)=>{f.x=+x.toFixed(4);f.y=+y.toFixed(4);$('.pin',sh)?.remove();sh.insertAdjacentHTML('beforeend',pin())},f.room)};
+  $('#pintabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=f.unit+'-'+b.dataset.k;if(id===f.planId)return;f.planId=id;f.x=f.y=null;zoomW=1;draw()};
+  $('#pinclear').onclick=()=>{f.x=f.y=null;draw()};$('#pinok').onclick=()=>$('#pinner').close();
+  $('#pinner').onclose=()=>{zoomW=1;pinLabel();keep()};zoomW=wide();$('#pinner').showModal();draw();
+}
+
+/* ---- laporan ---- */
+let R={scope:'all',unit:null,pics:true,plan:false,insp:ls.get('insp')||''};
+function vReport(){
+  const el=$('#v-laporan');
+  R.unit=unit;
+  el.innerHTML=`<div class="stack"><h2>Laporan</h2><label class="f">Unit<select id="r-unit"><option value="">Semua 8 unit</option>${LOTS.map(u=>`<option value="${u}">${lotName(u)}</option>`).join('')}</select></label><label class="f">Defect<select id="r-scope"><option value="all">Semua defect</option><option value="todo">Belum selesai sahaja</option><option value="closed">Selesai sahaja</option></select></label><label class="f">Tarikh pemeriksaan ke-2 (jika ada)<input id="r-insp" type="date"></label><div><label class="tick"><input type="checkbox" id="r-pics">Masukkan gambar dalam PDF</label><label class="tick"><input type="checkbox" id="r-plan">Masukkan petikan pelan di lajur Location</label></div><p id="r-n" class="meta" style="font-size:16px"></p><button class="btn pri" id="r-pdf">Muat turun PDF</button><button class="btn" id="r-csv">Muat turun CSV untuk Excel</button><button class="btn" id="r-copy">Salin senarai untuk WhatsApp</button><p class="meta" id="r-no" hidden>Muat turun tidak tersedia di sini.</p></div>`;
+  $('#r-scope').value=R.scope;$('#r-pics').checked=R.pics;$('#r-plan').checked=R.plan;$('#r-insp').value=R.insp;$('#r-plan').onchange=e=>{R.plan=e.target.checked};$('#r-insp').onchange=e=>{R.insp=e.target.value;ls.set('insp',R.insp||null)};
+  $('#r-unit').value=R.unit;$('#r-unit').onchange=e=>{R.unit=e.target.value;repCount()};
+  $('#r-scope').onchange=e=>{R.scope=e.target.value;repCount()};$('#r-pics').onchange=e=>{R.pics=e.target.checked};
+  $('#r-pdf').onclick=pdf;$('#r-csv').onclick=csv;
+  $('#r-copy').onclick=()=>copy(`*Senarai defect PMBK 8 unit*\n${dmy(ymd())}\n\n`+pickR().map(d=>`${no(d)} ${d.title} (${locOf(d)}) - ${STAT[d.status]}`).join('\n'));
+  repCount();
+}
+const pickR=()=>defects.filter(d=>(R.scope==='all'||(R.scope==='todo'?d.status!=='closed':d.status==='closed'))&&(!R.unit||d.unit===R.unit)).sort((a,b)=>String(a.unit).localeCompare(String(b.unit))||a.no-b.no);
+function repCount(){if(!$('#r-n'))return;const n=pickR().length;$('#r-n').textContent=n?`${n} defect akan dimasukkan.`:'Tiada defect untuk pilihan ini.';for(const i of['r-pdf','r-csv'])$('#'+i).disabled=!n||!downloads;$('#r-copy').disabled=!n;$('#r-no').hidden=!ready||!!downloads}
+const fname=x=>'Defect PMBK '+(R.unit?'Lot '+R.unit:'8 unit')+' '+ymd()+'.'+x;
+async function give(filename,data){try{await downloads.save({filename,data});toast('Selesai.')}catch(e){if(e?.code!=='declined')toast('Fail tidak dapat dimuat turun. Cuba lagi.')}}
+function csv(){
+  const c=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
+  const rows=[['No','Masalah','Lot','Ruang','Bahagian','Kerja','Tahap','Status','Tarikh rekod'],...pickR().map(d=>[no(d),d.title,d.unit,d.room,d.spot,d.cat,SEV[d.sev],STAT[d.status],d.created?ymd(new Date(d.created)):''])];
+  give(fname('csv'),'\ufeff'+rows.map(r=>r.map(c).join(',')).join('\r\n'));
+}
+async function pix(u){try{const r=await fetch(u);if(!r.ok)throw 0;const o=URL.createObjectURL(await r.blob());try{return await loadImg(o)}finally{URL.revokeObjectURL(o)}}catch{return loadImg(u)}}
+async function spot(d){const i=await(isSimple(d.planId)?loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(planSvg(d.planId,d.room))):pix('plans/'+d.planId+'.jpg')),W=i.naturalWidth,H=i.naturalHeight,w=Math.min(W,900),h=Math.min(H,w*.8),x=Math.min(W-w,Math.max(0,d.x*W-w/2)),y=Math.min(H-h,Math.max(0,d.y*H-h/2)),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(i,x,y,w,h,0,0,w,h);g.beginPath();g.arc(d.x*W-x,d.y*H-y,Math.max(14,h*.05),0,7);g.lineWidth=Math.max(5,h*.016);g.strokeStyle='#e0231c';g.stroke();return{u:c.toDataURL('image/jpeg',.8),r:w/h,t:'Lokasi pada pelan'}}
+let lib;
+const jspdf=()=>lib??=new Promise((r,j)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>r(window.jspdf.jsPDF);s.onerror=()=>{lib=null;s.remove();j(Error('lib'))};document.head.append(s)});
+/* Format ikut senarai defect Rekajati: A3 melintang, 4 defect setiap muka, setiap lot mula di muka baru. */
+async function pdf(){
+  const b=$('#r-pdf'),list=pickR(),{pics:withPics,plan:withPlan,insp}={...R};b.disabled=true;b.textContent='Menyediakan PDF…';let miss=0;
+  try{
+    const J=await jspdf(),D=new J({unit:'mm',format:'a3',orientation:'landscape',compress:true});
+    const X=[25.5,37.8,63,112.8,170.4,206.7,255.3,300.3,327.9,357.9,387.9],Y0=33,Y1=42.6,RH=51,PER=4;
+    const T=s=>String(s??'').replace(/[\u2013\u2014]/g,'-').replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[^\n\x20-\xff]/g,'?');
+    const d8=t=>{const s=ymd(new Date(t)).split('-');return s[2]+'/'+s[1]+'/'+s[0]};
+    const font=(w,s)=>{D.setFont('helvetica',w);D.setFontSize(s)};
+    let logo=null;try{logo=canvasOf(await pix('plans/logo.jpg'),700).toDataURL('image/jpeg',.92)}catch{miss++}
+    const mid=(s,i,j,y)=>D.text(s,(X[i]+X[j])/2,y,{align:'center'});
+    const cell=(s,i,y,max=9)=>{font('normal',10);D.splitTextToSize(T(s),X[i+1]-X[i]-4).slice(0,max).forEach((l,n)=>D.text(l,X[i]+2,y+n*4.7))};
+    const page=(first,lot)=>{
+      if(!first)D.addPage();
+      D.setTextColor(0);font('bold',12);D.splitTextToSize(P.title,345).forEach((l,n)=>D.text(l,X[0],16.2+n*5.1));
+      if(lot){font('bold',10);const s=lotName(lot).toUpperCase();D.text(s,28,30.3);D.setLineWidth(.25);D.line(28,31,28+D.getTextWidth(s),31)}
+      D.setDrawColor(60);D.setLineWidth(.2);D.setFillColor(217,217,217);D.rect(X[0],Y0,X[10]-X[0],Y1-Y0,'FD');
+      for(const i of[1,2,4,5,6,7,8,9])D.line(X[i],Y0,X[i],Y1);
+      font('bold',10);const a=Y0+3.8,c=Y0+8.3;
+      mid('No',0,1,a);mid('Inspection',1,2,a);mid('Date',1,2,c);mid('Observation (Before)',2,4,a);mid('Picture',2,3,c);mid('Description',3,4,c);mid('Location',4,5,a);mid('Rectification',5,6,a);mid('(After)',5,6,c);mid('Action',6,7,a);
+      if(insp){const s=insp.split('-');mid('(2nd Inspection '+s[2]+'/'+s[1]+'/'+s[0].slice(2)+')',6,7,c)}
+      mid('Date Action',7,8,a);mid('Taken',7,8,c);mid('Action By',8,9,a);mid('Approved by',9,10,a);
+      if(logo)D.addImage(logo,'JPEG',373,253.5,31.5,29.1);
+    };
+    const photos=async(ids,i,y)=>{
+      const g=[];for(const id of(ids||[]).slice(0,4))try{const c=canvasOf(await pix(await window.needPhoto(id)),900);g.push({u:c.toDataURL('image/jpeg',.78),r:c.width/c.height})}catch{miss++}
+      const cols=g.length>1?2:1,rows=g.length>2?2:1,W=X[i+1]-X[i]-4,H=RH-5,cw=(W-(cols-1)*2)/cols,ch=(H-(rows-1)*2)/rows;
+      g.forEach((p,n)=>{let w=Math.min(cw,40),h=w/p.r;if(h>ch){h=ch;w=h*p.r}D.addImage(p.u,'JPEG',X[i]+2+(n%cols)*(cw+2)+(cw-w)/2,y+2.5+Math.floor(n/cols)*(ch+2)+(ch-h)/2,w,h)});
+    };
+    let first=true,done=0;
+    for(const lot of LOTS){
+      const a=list.filter(d=>d.unit===lot);
+      for(let n=0;n<a.length;n++){
+        if(n%PER===0){page(first,n===0?lot:'');first=false}
+        const d=a[n],y=Y1+(n%PER)*RH,t=y+8.5;b.textContent=`Menyediakan PDF ${++done}/${list.length}`;
+        D.setDrawColor(60);D.setLineWidth(.2);D.rect(X[0],y,X[10]-X[0],RH);for(let i=1;i<10;i++)D.line(X[i],y,X[i],y+RH);
+        cell(n+1+'.',0,y+4);if(d.created)cell(d8(d.created),1,y+4);
+        cell(d.title,3,t);cell([ROOM_EN[d.room]||d.room,d.spot].filter(Boolean).join(', '),4,t,withPlan?3:9);
+        if(d.status==='closed'){const l=[...(d.log||[])].reverse().find(l=>l.s==='closed');if(l)cell(d8(l.t),7,t)}
+        if(withPics){await photos(d.before,2,y);await photos(d.after,5,y)}
+        if(withPlan&&d.x!=null&&d.planId)try{const p=await spot(d);const w=X[5]-X[4]-4;D.addImage(p.u,'JPEG',X[4]+2,y+RH-2-w/p.r,w,w/p.r)}catch{miss++}
+      }
+    }
+    await give(fname('pdf'),D.output('blob'));if(miss)toast(miss+' gambar tidak dapat dimasukkan dalam PDF.');
+  }catch(e){toast('PDF gagal disediakan. Sambung ke internet sekali dan cuba lagi.')}
+  b.textContent='Muat turun PDF';b.disabled=false;
+}
+
+/* ---- projek ---- */
+const PK=['main','dlp'];
+function progress(){const e=$('#p-prog');if(e)e.innerHTML=LOTS.map(u=>{const a=defects.filter(d=>d.unit===u),c=a.filter(d=>d.status==='closed').length;return`<span>Lot ${u}</span><i style="--w:${a.length?c/a.length*100:0}%"></i><span>${a.length?`${c} / ${a.length} selesai`:'Tiada rekod'}</span>`}).join('')}
+function vProject(){
+  const el=$('#v-projek');PF??={};
+  el.innerHTML=`<div class="stack"><h2>Projek PMBK</h2><div class="prog" id="p-prog"></div><hr>
+  <dl><dt>Tajuk</dt><dd>${P.name}</dd><dt>Lokasi</dt><dd>${P.site}</dd><dt>Klien</dt><dd>${P.client}</dd><dt>Arkitek</dt><dd>${P.arch}</dd><dt>Lukisan</dt><dd>${P.ref}</dd></dl><hr>
+  <form id="pf"><label class="f">Kontraktor utama<input id="p-main" maxlength="120"></label><label class="f">Tarikh tamat DLP<input id="p-dlp" type="date"></label><button class="btn">Simpan</button></form><hr>
+  <h3>Google Drive</h3><p id="g-st" role="status"></p><button class="btn pri" id="g-now">Hantar sekarang</button><button class="btn" id="g-link">Salin link untuk intern</button>
+  <details id="g-set"><summary>Sambung ke Google Drive</summary><form id="gf" style="margin-top:12px"><label class="f">Link intern atau URL web app<input id="g-url" autocomplete="off" autocapitalize="off"></label><label class="f">Kod akses (tidak perlu jika guna link intern)<input id="g-kod" type="password" autocomplete="off"></label><button class="btn">Sambung</button></form></details>
+  <details><summary>Salinan manual</summary><div class="stack" style="margin-top:12px"><button class="btn" id="p-send">Hantar data sebagai fail</button><label class="btn">Gabung fail dari telefon lain<input type="file" id="p-merge" accept=".json,application/json"></label></div></details>
+  <button class="btn" id="p-inst" ${window.installer.can?'':'hidden'}>Pasang di skrin utama</button></div>`;
+  const gs=()=>{if(!$('#g-st'))return;$('#g-st').textContent=window.drive.text;$('#g-now').hidden=$('#g-link').hidden=!window.drive.on};window.onDrive=gs;gs();if(!window.drive.on)$('#g-set').open=true;
+  $('#g-now').onclick=()=>window.drive.sync();
+  $('#g-link').onclick=async()=>{try{await navigator.clipboard.writeText(window.drive.link());toast('Link intern disalin. Hantar kepada intern sahaja.')}catch{toast('Tidak dapat menyalin link pada peranti ini.')}};
+  $('#gf').onsubmit=async e=>{e.preventDefault();const b=$('#gf .btn'),u=$('#g-url').value.trim();b.disabled=true;try{u.includes('#pasang-')?await window.drive.fromLink(u):await window.drive.connect(u,$('#g-kod').value);$('#gf').reset();$('#g-set').open=false;toast('Google Drive disambung.')}catch(x){toast(x?.message==='bentuk'?'URL atau kod akses tidak betul.':x?.error==='kod'?'Kod akses tidak sah.':'Drive tidak dapat dicapai. Semak internet dan tetapan Anyone.')}b.disabled=false;gs()};
+  $('#p-inst').onclick=()=>{window.installer.go();$('#p-inst').hidden=true};
+  $('#p-send').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{const r=await window.backup.make();if(!r.n)toast('Belum ada defect untuk dihantar.');else await give('Data defect PMBK '+ymd()+' '+new Date().toTimeString().slice(0,5).replace(':','')+'.json',r.blob)}catch{toast('Data tidak dapat disediakan. Cuba lagi.')}b.disabled=false};
+  $('#p-merge').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;toast('Menggabungkan data…');try{const r=await window.backup.merge(f);toast(r.add+r.upd?`${r.add} defect ditambah, ${r.upd} dikemas kini.`:'Tiada data baru dalam fail ini.')}catch(x){toast(x?.message==='bad'?'Fail ini bukan data defect PMBK.':why(x))}};
+  progress();
+  for(const k of PK){const i=$('#p-'+k);i.value=PF[k]??info[k]??'';i.oninput=()=>{(PF??={})[k]=i.value}}
+  $('#pf').onsubmit=async e=>{e.preventDefault();const b=$('#pf .btn');b.disabled=true;try{await write('settings/project','set',{...info,...Object.fromEntries(PK.map(k=>[k,$('#p-'+k).value.trim()])),updated:Date.now()});PF=null;toast('Maklumat projek disimpan.')}catch(x){toast(why(x))}b.disabled=false};
+}
+
+/* ---- mula ---- */
+async function start(s){
+  if(s?.unit!=null)unit=s.unit;if(unit)planId=unit+'-gf';if(s?.F)F=s.F;if(s?.PF)PF=s.PF;
+  if(!F&&view()==='borang'){const d=ls.get('draft');if(d?.f?.unit)F=d.f}
+  addEventListener('hashchange',route);route();
+  const slow=setTimeout(()=>note('Data belum dapat dibuka. Tutup app ini dan buka semula.'),10000);
+  const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+  use('assets').then(a=>assets=a);
+  use('downloads').then(d=>{downloads=d;ready=true;repCount()});
+  db=await use('db');
+  if(!db){clearTimeout(slow);$('#sub').textContent='Data tidak tersedia';note('Telefon ini tidak membenarkan app menyimpan data. Jangan guna mod Incognito atau Private.');return}
+  const bad=()=>{clearTimeout(slow);note('Data tidak dapat dibuka. Buka semula app ini.')};
+  db.collection('defects').onSnapshot(q=>{
+    if(!q.metadata?.fromCache){clearTimeout(slow);note('')}
+    defects=q.docs.map(d=>({...d.data(),id:d.id}));if(!q.metadata?.fromCache||defects.length)loadedD=true;refresh();
+  },bad);
+  db.doc('settings/project').onSnapshot(s=>{info=s.data()||{};head();if(view()==='projek'&&!Object.keys(PF||{}).length&&!$('#pf').contains(document.activeElement))vProject()},bad);
+}
+window.claude?.hot?.snapshot(()=>({unit,F:pack(),PF}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
