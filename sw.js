@@ -1,5 +1,5 @@
 // Simpan fail app supaya boleh dibuka tanpa internet. Tukar V setiap kali app dikemas kini.
-const V='defect-pmbk-1',PDF='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+const V='defect-pmbk-2',PDF='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
 const CORE=['./','index.html','local.js','manifest.webmanifest','icon-192.png','icon-512.png','plans/logo.jpg',PDF];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('defect-pmbk-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
