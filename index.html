@@ -126,6 +126,7 @@ hr{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
 </nav>
 <div id="toast" role="status" hidden><span></span><button hidden></button></div>
 <dialog id="ask"><div class="stack"><h3></h3><p></p><div class="row"><button class="btn" data-n>Batal</button><button class="btn bad" data-y></button></div></div></dialog>
+<dialog id="who"><form class="stack" id="who-f"><h3>Siapa yang memeriksa?</h3><p>Nama anda akan ditulis pada setiap defect yang anda rekod dan dalam laporan.</p><label class="f">Nama anda<input id="who-n" maxlength="40" autocomplete="name" autocapitalize="words" enterkeyhint="done" required></label><p class="meta" id="who-e" role="alert" hidden>Isi nama sekurang-kurangnya 2 huruf.</p><button class="btn pri">Mula</button></form></dialog>
 <dialog id="pinner"><div class="stack"><h3>Tekan lokasi defect pada pelan</h3><div class="seg" id="pintabs"></div><div id="pinbox"></div><div class="row"><button class="btn" id="pinclear">Buang tanda</button><button class="btn pri" id="pinok">Siap</button></div></div></dialog>
 <dialog id="zoom"><img alt="Gambar penuh"><button class="btn">Tutup</button></dialog>
 <script src="local.js"></script>
@@ -290,6 +291,13 @@ $('#homes').onclick=e=>{const b=e.target.closest('button');if(b)setUnit(unit===b
 /* ---- butiran ---- */
 const cur=()=>defects.find(d=>d.id===hash().slice(2));
 const upl={};
+let me=ls.get('nama')||'';
+function askName(){
+  const d=$('#who'),i=$('#who-n');i.value=me;$('#who-e').hidden=true;
+  d.oncancel=e=>{if(!me)e.preventDefault()};d.onclose=()=>{if(!me)setTimeout(askName)};
+  $('#who-f').onsubmit=e=>{e.preventDefault();const v=i.value.trim().replace(/\s+/g,' ');if(v.length<2){$('#who-e').hidden=false;i.focus();return}me=v;ls.set('nama',v);d.close();if(view()==='projek')vProject();toast('Nama disimpan: '+v)};
+  if(!d.open)d.showModal();
+}
 function vDetail(){
   const d=cur(),el=$('#v-detail');
   if(!d){el.innerHTML=loadedD?'<div class="empty"><h2>Defect tidak dijumpai</h2><p>Mungkin sudah dipadam.</p><a class="btn" href="#senarai">Ke senarai</a></div>':'<p class="meta">Memuatkan…</p>';return}
@@ -297,7 +305,7 @@ function vDetail(){
   el.innerHTML=`<div class="stack"><div><p class="meta">${esc(no(d))}</p><h2>${esc(d.title)}</h2></div>
   ${d.before?.length?`<div class="pics">${pics(d.before)}</div>`:''}
   <div class="f">Status<div class="seg" style="grid-auto-flow:row;grid-template-columns:1fr 1fr">${Object.entries(STAT).map(([k,t])=>`<button data-st="${k}" aria-pressed="${d.status===k}">${t}</button>`).join('')}</div></div>
-  <dl><dt>Lokasi</dt><dd>${esc(locOf(d))}</dd><dt>Kerja</dt><dd>${esc(d.cat||'-')}</dd><dt>Tahap</dt><dd>${esc(SEV[d.sev]||'-')}</dd>${pl?`<dt>Pelan</dt><dd><button class="btn" id="d-plan">${esc(pl.name)}</button></dd>`:''}</dl>
+  <dl><dt>Lokasi</dt><dd>${esc(locOf(d))}</dd><dt>Kerja</dt><dd>${esc(d.cat||'-')}</dd><dt>Tahap</dt><dd>${esc(SEV[d.sev]||'-')}</dd>${d.by?`<dt>Direkod oleh</dt><dd>${esc(d.by)}</dd>`:''}${pl?`<dt>Pelan</dt><dd><button class="btn" id="d-plan">${esc(pl.name)}</button></dd>`:''}</dl>
   <hr><h3>Gambar selepas dibaiki</h3>${d.after?.length?`<div class="pics">${pics(d.after)}</div>`:''}${upl[d.id]?`<p class="meta">Menyimpan gambar…</p>`:''}${picBtns('aft')}
   <hr><h3>Sejarah</h3><div class="log">${(d.log||[]).map(l=>`<div>${esc(STAT[l.s])}: ${esc(new Date(l.t).toLocaleString('ms-MY',{dateStyle:'medium',timeStyle:'short'}))}</div>`).join('')}</div>
   <div class="row"><button class="btn" id="d-copy">Salin untuk WhatsApp</button><button class="btn" id="d-edit">Edit</button></div><button class="btn bad" id="d-del">Padam defect</button></div>`;
@@ -382,7 +390,7 @@ async function save(more){
       if(!db)throw{code:'unavailable'};
       const s=await db.collection('defects').get();
       const n=Math.max(0,...s.docs.map(d=>+d.data().no||0),...defects.map(d=>+d.no||0))+1;
-      id=f.newId??=uid();await write('defects/'+id,'set',{...body,no:n,status:'open',after:[],created:now,log:[{s:'open',t:now}]});
+      id=f.newId??=uid();await write('defects/'+id,'set',{...body,no:n,status:'open',after:[],by:me,created:now,log:[{s:'open',t:now}]});
     }
     ls.set('draft',null);sync(f.unit);
     if(more){F=blank(f);vForm();$('#main').scrollTop=0}else{F=null;swap('d-'+id)}
@@ -438,7 +446,7 @@ const fname=x=>'Defect PMBK '+(R.unit?'Lot '+R.unit:'8 unit')+' '+ymd()+'.'+x;
 async function give(filename,data){try{await downloads.save({filename,data});toast('Selesai.')}catch(e){if(e?.code!=='declined')toast('Fail tidak dapat dimuat turun. Cuba lagi.')}}
 function csv(){
   const c=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
-  const rows=[['No','Masalah','Lot','Ruang','Bahagian','Kerja','Tahap','Status','Tarikh rekod'],...pickR().map(d=>[no(d),d.title,d.unit,d.room,d.spot,d.cat,SEV[d.sev],STAT[d.status],d.created?ymd(new Date(d.created)):''])];
+  const rows=[['No','Masalah','Lot','Ruang','Bahagian','Kerja','Tahap','Status','Tarikh rekod','Direkod oleh'],...pickR().map(d=>[no(d),d.title,d.unit,d.room,d.spot,d.cat,SEV[d.sev],STAT[d.status],d.created?ymd(new Date(d.created)):'',d.by])];
   give(fname('csv'),'\ufeff'+rows.map(r=>r.map(c).join(',')).join('\r\n'));
 }
 async function pix(u){try{const r=await fetch(u);if(!r.ok)throw 0;const o=URL.createObjectURL(await r.blob());try{return await loadImg(o)}finally{URL.revokeObjectURL(o)}}catch{return loadImg(u)}}
@@ -457,6 +465,7 @@ async function pdf(){
     let logo=null;try{logo=canvasOf(await pix('plans/logo.jpg'),700).toDataURL('image/jpeg',.92)}catch{miss++}
     const mid=(s,i,j,y)=>D.text(s,(X[i]+X[j])/2,y,{align:'center'});
     const cell=(s,i,y,max=9)=>{font('normal',10);D.splitTextToSize(T(s),X[i+1]-X[i]-4).slice(0,max).forEach((l,n)=>D.text(l,X[i]+2,y+n*4.7))};
+    let by='';
     const page=(first,lot)=>{
       if(!first)D.addPage();
       D.setTextColor(0);font('bold',12);D.splitTextToSize(P.title,345).forEach((l,n)=>D.text(l,X[0],16.2+n*5.1));
@@ -467,6 +476,7 @@ async function pdf(){
       mid('No',0,1,a);mid('Inspection',1,2,a);mid('Date',1,2,c);mid('Observation (Before)',2,4,a);mid('Picture',2,3,c);mid('Description',3,4,c);mid('Location',4,5,a);mid('Rectification',5,6,a);mid('(After)',5,6,c);mid('Action',6,7,a);
       if(insp){const s=insp.split('-');mid('(2nd Inspection '+s[2]+'/'+s[1]+'/'+s[0].slice(2)+')',6,7,c)}
       mid('Date Action',7,8,a);mid('Taken',7,8,c);mid('Action By',8,9,a);mid('Approved by',9,10,a);
+      font('normal',10);D.splitTextToSize('Prepared by: '+(by||'.'.repeat(50)),330).slice(0,3).forEach((l,n)=>D.text(l,X[0],256+n*4.7));
       if(logo)D.addImage(logo,'JPEG',373,253.5,31.5,29.1);
     };
     const photos=async(ids,i,y)=>{
@@ -476,7 +486,7 @@ async function pdf(){
     };
     let first=true,done=0;
     for(const lot of LOTS){
-      const a=list.filter(d=>d.unit===lot);
+      const a=list.filter(d=>d.unit===lot);by=T([...new Map(a.filter(d=>d.by).map(d=>[d.by.toLowerCase(),d.by])).values()].join(', '));
       for(let n=0;n<a.length;n++){
         if(n%PER===0){page(first,n===0?lot:'');first=false}
         const d=a[n],y=Y1+(n%PER)*RH,t=y+8.5;b.textContent=`Menyediakan PDF ${++done}/${list.length}`;
@@ -498,7 +508,7 @@ const PK=['main','dlp'];
 function progress(){const e=$('#p-prog');if(e)e.innerHTML=LOTS.map(u=>{const a=defects.filter(d=>d.unit===u),c=a.filter(d=>d.status==='closed').length;return`<span>Lot ${u}</span><i style="--w:${a.length?c/a.length*100:0}%"></i><span>${a.length?`${c} / ${a.length} selesai`:'Tiada rekod'}</span>`}).join('')}
 function vProject(){
   const el=$('#v-projek');PF??={};
-  el.innerHTML=`<div class="stack"><h2>Projek PMBK</h2><div class="prog" id="p-prog"></div><hr>
+  el.innerHTML=`<div class="stack"><h2>Projek PMBK</h2><p id="p-me">Nama anda: <b>${esc(me||'-')}</b></p><button class="btn" id="p-who">Tukar nama</button><div class="prog" id="p-prog"></div><hr>
   <dl><dt>Tajuk</dt><dd>${P.name}</dd><dt>Lokasi</dt><dd>${P.site}</dd><dt>Klien</dt><dd>${P.client}</dd><dt>Arkitek</dt><dd>${P.arch}</dd><dt>Lukisan</dt><dd>${P.ref}</dd></dl><hr>
   <form id="pf"><label class="f">Kontraktor utama<input id="p-main" maxlength="120"></label><label class="f">Tarikh tamat DLP<input id="p-dlp" type="date"></label><button class="btn">Simpan</button></form><hr>
   <h3>Google Drive</h3><p id="g-st" role="status"></p><button class="btn pri" id="g-now">Hantar sekarang</button><button class="btn" id="g-link">Salin link untuk intern</button><label class="f" id="g-box" hidden>Link untuk intern<input id="g-out" readonly></label>
@@ -513,7 +523,7 @@ function vProject(){
   $('#p-inst').onclick=()=>{window.installer.go();$('#p-inst').hidden=true};
   $('#p-send').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{const r=await window.backup.make();if(!r.n)toast('Belum ada defect untuk dihantar.');else await give('Data defect PMBK '+ymd()+' '+new Date().toTimeString().slice(0,5).replace(':','')+'.json',r.blob)}catch{toast('Data tidak dapat disediakan. Cuba lagi.')}b.disabled=false};
   $('#p-merge').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;toast('Menggabungkan data…');try{const r=await window.backup.merge(f);toast(r.add+r.upd?`${r.add} defect ditambah, ${r.upd} dikemas kini.`:'Tiada data baru dalam fail ini.')}catch(x){toast(x?.message==='bad'?'Fail ini bukan data defect PMBK.':why(x))}};
-  progress();
+  progress();$('#p-who').onclick=askName;
   for(const k of PK){const i=$('#p-'+k);i.value=PF[k]??info[k]??'';i.oninput=()=>{(PF??={})[k]=i.value}}
   $('#pf').onsubmit=async e=>{e.preventDefault();const b=$('#pf .btn');b.disabled=true;try{await write('settings/project','set',{...info,...Object.fromEntries(PK.map(k=>[k,$('#p-'+k).value.trim()])),updated:Date.now()});PF=null;toast('Maklumat projek disimpan.')}catch(x){toast(why(x))}b.disabled=false};
 }
@@ -522,7 +532,7 @@ function vProject(){
 async function start(s){
   if(s?.unit!=null)unit=s.unit;if(unit)planId=unit+'-gf';if(s?.F)F=s.F;if(s?.PF)PF=s.PF;
   if(!F&&view()==='borang'){const d=ls.get('draft');if(d?.f?.unit)F=d.f}
-  addEventListener('hashchange',route);route();
+  addEventListener('hashchange',route);route();if(!me)askName();
   const slow=setTimeout(()=>note('Data belum dapat dibuka. Tutup app ini dan buka semula.'),10000);
   const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
   use('assets').then(a=>assets=a);

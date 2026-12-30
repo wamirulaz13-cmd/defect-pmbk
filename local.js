@@ -93,7 +93,7 @@ function okId(s){return typeof s==='string'&&/^[\w-]{1,60}$/.test(s)}
 function tidy(d){
   const S=x=>String(x??'').slice(0,300),N=x=>typeof x==='number'&&isFinite(x)?x:null,ST=['open','fix','check','closed'],I=a=>(Array.isArray(a)?a:[]).filter(okId);
   if(!d||!okId(d.id)||!/^344[2-9]$/.test(d.unit)||!ST.includes(d.status))return null;
-  return{title:S(d.title),unit:d.unit,room:S(d.room),spot:S(d.spot),cat:S(d.cat),sev:[1,2,3].includes(d.sev)?d.sev:2,status:d.status,no:N(d.no),before:I(d.before),after:I(d.after),planId:/^344[2-9]-(gf|ff|rf)$/.test(d.planId)?d.planId:null,x:N(d.x),y:N(d.y),created:N(d.created)||Date.now(),updated:N(d.updated)||Date.now(),log:(Array.isArray(d.log)?d.log:[]).filter(l=>l&&ST.includes(l.s)&&N(l.t)).map(l=>({s:l.s,t:l.t})).slice(-60)};
+  return{title:S(d.title),unit:d.unit,room:S(d.room),spot:S(d.spot),cat:S(d.cat),sev:[1,2,3].includes(d.sev)?d.sev:2,status:d.status,by:S(d.by).slice(0,40),no:N(d.no),before:I(d.before),after:I(d.after),planId:/^344[2-9]-(gf|ff|rf)$/.test(d.planId)?d.planId:null,x:N(d.x),y:N(d.y),created:N(d.created)||Date.now(),updated:N(d.updated)||Date.now(),log:(Array.isArray(d.log)?d.log:[]).filter(l=>l&&ST.includes(l.s)&&N(l.t)).map(l=>({s:l.s,t:l.t})).slice(-60)};
 }
 /* Hantar dan gabung data antara telefon. */
 const b64=b=>new Promise((y,n)=>{const r=new FileReader();r.onload=()=>y(r.result);r.onerror=()=>n(r.error);r.readAsDataURL(b)});
