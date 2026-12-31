@@ -126,7 +126,7 @@ hr{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
 </nav>
 <div id="toast" role="status" hidden><span></span><button hidden></button></div>
 <dialog id="ask"><div class="stack"><h3></h3><p></p><div class="row"><button class="btn" data-n>Batal</button><button class="btn bad" data-y></button></div></div></dialog>
-<dialog id="who"><form class="stack" id="who-f"><h3>Siapa yang memeriksa?</h3><p>Nama anda akan ditulis pada setiap defect yang anda rekod dan dalam laporan.</p><label class="f">Nama anda<input id="who-n" maxlength="40" autocomplete="name" autocapitalize="words" enterkeyhint="done" required></label><p class="meta" id="who-e" role="alert" hidden>Isi nama sekurang-kurangnya 2 huruf.</p><button class="btn pri">Mula</button></form></dialog>
+<dialog id="who"><form class="stack" id="who-f"><h3>Siapa yang memeriksa?</h3><p>Nama anda akan ditulis pada setiap defect yang anda rekod dalam app ini.</p><label class="f">Nama anda<input id="who-n" maxlength="40" autocomplete="name" autocapitalize="words" enterkeyhint="done" required></label><p class="meta" id="who-e" role="alert" hidden>Isi nama sekurang-kurangnya 2 huruf.</p><button class="btn pri">Mula</button></form></dialog>
 <dialog id="pinner"><div class="stack"><h3>Tekan lokasi defect pada pelan</h3><div class="seg" id="pintabs"></div><div id="pinbox"></div><div class="row"><button class="btn" id="pinclear">Buang tanda</button><button class="btn pri" id="pinok">Siap</button></div></div></dialog>
 <dialog id="zoom"><img alt="Gambar penuh"><button class="btn">Tutup</button></dialog>
 <script src="local.js"></script>
@@ -305,7 +305,7 @@ function vDetail(){
   el.innerHTML=`<div class="stack"><div><p class="meta">${esc(no(d))}</p><h2>${esc(d.title)}</h2></div>
   ${d.before?.length?`<div class="pics">${pics(d.before)}</div>`:''}
   <div class="f">Status<div class="seg" style="grid-auto-flow:row;grid-template-columns:1fr 1fr">${Object.entries(STAT).map(([k,t])=>`<button data-st="${k}" aria-pressed="${d.status===k}">${t}</button>`).join('')}</div></div>
-  <dl><dt>Lokasi</dt><dd>${esc(locOf(d))}</dd><dt>Kerja</dt><dd>${esc(d.cat||'-')}</dd><dt>Tahap</dt><dd>${esc(SEV[d.sev]||'-')}</dd>${d.by?`<dt>Direkod oleh</dt><dd>${esc(d.by)}</dd>`:''}${pl?`<dt>Pelan</dt><dd><button class="btn" id="d-plan">${esc(pl.name)}</button></dd>`:''}</dl>
+  <dl><dt>Lokasi</dt><dd>${esc(locOf(d))}</dd><dt>Kerja</dt><dd>${esc(d.cat||'-')}</dd><dt>Tahap</dt><dd>${esc(SEV[d.sev]||'-')}</dd>${d.by?`<dt>Disediakan oleh</dt><dd>${esc(d.by)}</dd>`:''}${pl?`<dt>Pelan</dt><dd><button class="btn" id="d-plan">${esc(pl.name)}</button></dd>`:''}</dl>
   <hr><h3>Gambar selepas dibaiki</h3>${d.after?.length?`<div class="pics">${pics(d.after)}</div>`:''}${upl[d.id]?`<p class="meta">Menyimpan gambar…</p>`:''}${picBtns('aft')}
   <hr><h3>Sejarah</h3><div class="log">${(d.log||[]).map(l=>`<div>${esc(STAT[l.s])}: ${esc(new Date(l.t).toLocaleString('ms-MY',{dateStyle:'medium',timeStyle:'short'}))}</div>`).join('')}</div>
   <div class="row"><button class="btn" id="d-copy">Salin untuk WhatsApp</button><button class="btn" id="d-edit">Edit</button></div><button class="btn bad" id="d-del">Padam defect</button></div>`;
@@ -446,7 +446,7 @@ const fname=x=>'Defect PMBK '+(R.unit?'Lot '+R.unit:'8 unit')+' '+ymd()+'.'+x;
 async function give(filename,data){try{await downloads.save({filename,data});toast('Selesai.')}catch(e){if(e?.code!=='declined')toast('Fail tidak dapat dimuat turun. Cuba lagi.')}}
 function csv(){
   const c=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
-  const rows=[['No','Masalah','Lot','Ruang','Bahagian','Kerja','Tahap','Status','Tarikh rekod','Direkod oleh'],...pickR().map(d=>[no(d),d.title,d.unit,d.room,d.spot,d.cat,SEV[d.sev],STAT[d.status],d.created?ymd(new Date(d.created)):'',d.by])];
+  const rows=[['No','Masalah','Lot','Ruang','Bahagian','Kerja','Tahap','Status','Tarikh rekod'],...pickR().map(d=>[no(d),d.title,d.unit,d.room,d.spot,d.cat,SEV[d.sev],STAT[d.status],d.created?ymd(new Date(d.created)):''])];
   give(fname('csv'),'\ufeff'+rows.map(r=>r.map(c).join(',')).join('\r\n'));
 }
 async function pix(u){try{const r=await fetch(u);if(!r.ok)throw 0;const o=URL.createObjectURL(await r.blob());try{return await loadImg(o)}finally{URL.revokeObjectURL(o)}}catch{return loadImg(u)}}
@@ -465,7 +465,6 @@ async function pdf(){
     let logo=null;try{logo=canvasOf(await pix('plans/logo.jpg'),700).toDataURL('image/jpeg',.92)}catch{miss++}
     const mid=(s,i,j,y)=>D.text(s,(X[i]+X[j])/2,y,{align:'center'});
     const cell=(s,i,y,max=9)=>{font('normal',10);D.splitTextToSize(T(s),X[i+1]-X[i]-4).slice(0,max).forEach((l,n)=>D.text(l,X[i]+2,y+n*4.7))};
-    let by='';
     const page=(first,lot)=>{
       if(!first)D.addPage();
       D.setTextColor(0);font('bold',12);D.splitTextToSize(P.title,345).forEach((l,n)=>D.text(l,X[0],16.2+n*5.1));
@@ -476,7 +475,6 @@ async function pdf(){
       mid('No',0,1,a);mid('Inspection',1,2,a);mid('Date',1,2,c);mid('Observation (Before)',2,4,a);mid('Picture',2,3,c);mid('Description',3,4,c);mid('Location',4,5,a);mid('Rectification',5,6,a);mid('(After)',5,6,c);mid('Action',6,7,a);
       if(insp){const s=insp.split('-');mid('(2nd Inspection '+s[2]+'/'+s[1]+'/'+s[0].slice(2)+')',6,7,c)}
       mid('Date Action',7,8,a);mid('Taken',7,8,c);mid('Action By',8,9,a);mid('Approved by',9,10,a);
-      font('normal',10);D.splitTextToSize('Prepared by: '+(by||'.'.repeat(50)),330).slice(0,3).forEach((l,n)=>D.text(l,X[0],256+n*4.7));
       if(logo)D.addImage(logo,'JPEG',373,253.5,31.5,29.1);
     };
     const photos=async(ids,i,y)=>{
@@ -486,7 +484,7 @@ async function pdf(){
     };
     let first=true,done=0;
     for(const lot of LOTS){
-      const a=list.filter(d=>d.unit===lot);by=T([...new Map(a.filter(d=>d.by).map(d=>[d.by.toLowerCase(),d.by])).values()].join(', '));
+      const a=list.filter(d=>d.unit===lot);
       for(let n=0;n<a.length;n++){
         if(n%PER===0){page(first,n===0?lot:'');first=false}
         const d=a[n],y=Y1+(n%PER)*RH,t=y+8.5;b.textContent=`Menyediakan PDF ${++done}/${list.length}`;
