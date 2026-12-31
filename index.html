@@ -84,6 +84,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0}dt{color:va
 .pan{overflow:auto;max-height:64vh;border:1px solid var(--line);border-radius:8px;background:#fff;touch-action:pan-x pan-y}
 .sheet{position:relative;width:100%}.sheet img,.sheet svg{display:block;width:100%;height:auto}
 .pin{position:absolute;transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%;border:2px solid #fff;background:#c92f12;color:#fff;font:700 14px/1 "Barlow Semi Condensed",sans-serif;display:grid;place-items:center;padding:0;box-shadow:0 1px 4px #0008;text-decoration:none}
+.mini .pin{width:24px;height:24px;font-size:11px;border-width:1.5px}
 .pin.fix{background:#8a5a00}.pin.check{background:#1259c3}.pin.closed{background:#1c7042}
 dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);padding:18px;width:min(720px,calc(100vw - 24px));max-height:92dvh;overflow:auto}
 dialog::backdrop{background:#000a}
@@ -174,10 +175,10 @@ const SHAPE={
   wins:'62 140 220 140,572 140 730 140,357 102 440 102,330 1720 600 1720,660 1680 742 1680'},
  rf:{H:2136,rooms:[['Bumbung porch',316,1842,476,258,'o','Bumbung|porch'],['Bumbung',0,42,792,1800],['Tangki air',500,702,292,306,'w','Tangki|air']],walls:'0 42 792 42,0 1842 792 1842,0 42 0 1842,792 42 792 1842',side:'',thin:'0 942 500 942,316 1842 316 2100,316 2100 792 2100,792 1842 792 2100',doors:'',gates:'',wins:''}};
 const GX=[0,412,544,675,807,938,1070,1202,1333],FX=[0,362,493,625,757,888,1020,1152,1283];
-function planSvg(id,hi){
+function planSvg(id,hi,big){
   const[u,k]=id.split('-'),n=LOTS.indexOf(u),s=SHAPE[k],corner=!n,odd=n%2,X=k==='gf'?GX:FX,end=n===7?(k==='gf'?18:14):10;
   const L=corner?(k==='gf'?690:k==='ff'?242:300):60,B=corner?792:(X[n+1]-X[n])*6,W=corner?{gf:1542,ff:1092,rf:1152}[k]:n===7?954:Math.round((X[n+1]-X[n]+20)*6);
-  const mx=x=>L+(odd?792-x:x)*B/792,fs=W*.041;
+  const mx=x=>L+(odd?792-x:x)*B/792,fs=W*(big?id.startsWith('3442')?.05:.064:.041);
   const seg=(t,a)=>t?`<path ${a} d="${t.split(',').map(q=>{const[a,b,c,d]=q.split(' ').map(Number);return`M${mx(a)} ${b}L${mx(c)} ${d}`}).join('')}"/>`:'';
   const col={o:'#e9ece8',w:'#d5e8f6',s:'#f1ece3'};
   let r='',t='';
@@ -401,10 +402,18 @@ async function save(more){
 
 /* ---- pelan ---- */
 let raw=false;
+let refit=null;addEventListener('resize',()=>refit?.());
 function sheet(el,plan,pins,tap,hi){
-  const plain=!raw&&isSimple(plan.id);if(plain)zoomW=1;el.innerHTML=`<div class="row" style="margin-bottom:8px" ${plain?'hidden':''}><button type="button" class="btn" data-z="-1">Kecilkan</button><button type="button" class="btn" data-z="1">Besarkan</button></div><div class="pan"><div class="sheet" style="width:${zoomW*100}%">${!raw&&isSimple(plan.id)?planSvg(plan.id,hi):`<img alt="${esc(plan.name)}" src="plans/${plan.id}.jpg">`}${pins}</div></div>`;
-  const sh=$('.sheet',el),pan=$('.pan',el);
-  $$('[data-z]',el).forEach(b=>b.onclick=()=>{const o=zoomW,cx=(pan.scrollLeft+pan.clientWidth/2)/o,cy=(pan.scrollTop+pan.clientHeight/2)/o;zoomW=Math.min(8,Math.max(1,zoomW+ +b.dataset.z));sh.style.width=zoomW*100+'%';pan.scrollLeft=cx*zoomW-pan.clientWidth/2;pan.scrollTop=cy*zoomW-pan.clientHeight/2});
+  const plain=!raw&&isSimple(plan.id),full=plain&&!!el.closest('dialog')&&innerWidth<600;el.innerHTML=`<div class="row" style="margin-bottom:8px" ${full?'hidden':''}><button type="button" class="btn" data-z="-1">Kecilkan</button><button type="button" class="btn" data-z="1">Besarkan</button></div><div class="pan"><div class="sheet" style="width:${zoomW*100}%">${!raw&&isSimple(plan.id)?planSvg(plan.id,hi,!full):`<img alt="${esc(plan.name)}" src="plans/${plan.id}.jpg">`}${pins}</div></div>`;
+  const sh=$('.sheet',el),pan=$('.pan',el),svg=plain&&!full&&$('svg',sh);
+  // pelan ringkas: zum 1 = seluruh pelan muat dalam ruang yang nampak
+  const size=()=>{
+    if(!svg){sh.style.width=zoomW*100+'%';return}
+    if(!pan.isConnected||!pan.clientWidth)return;
+    const m=$('#main'),b=svg.viewBox.baseVal,h=Math.floor(el.closest('dialog')?Math.max(220,innerHeight*.92-310):Math.max(300,m.getBoundingClientRect().bottom-pan.getBoundingClientRect().top-m.scrollTop-48));
+    pan.style.maxHeight=h+'px';sh.style.width=Math.floor(Math.min(pan.offsetWidth-2,(h-2)*b.width/b.height)*zoomW)+'px';sh.style.margin='0 auto';sh.classList.toggle('mini',sh.offsetWidth<420);
+  };size();refit=size;
+  $$('[data-z]',el).forEach(b=>b.onclick=()=>{const o=zoomW,cx=(pan.scrollLeft+pan.clientWidth/2)/o,cy=(pan.scrollTop+pan.clientHeight/2)/o;zoomW=Math.min(8,Math.max(1,zoomW+ +b.dataset.z));size();pan.scrollLeft=cx*zoomW-pan.clientWidth/2;pan.scrollTop=cy*zoomW-pan.clientHeight/2});
   if(tap)sh.firstElementChild.onclick=e=>{const r=e.currentTarget.getBoundingClientRect();tap((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,sh)};
 }
 const tabs=k=>Object.entries(FL).map(([i,n])=>`<button type="button" data-k="${i}" aria-pressed="${i===k}">${n}</button>`).join('');
